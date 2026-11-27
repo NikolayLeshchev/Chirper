@@ -29,7 +29,20 @@ class ChirpController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $validated = $request->validate([
+            'message' => 'required|string|max:255|min:5',
+        ],[
+            'message.required' => 'Please write something to chirp.',
+            'message.max' => 'Your chirp must be less than 255 characters.',
+            'message.min' => 'Your chirp must be at least 5 characters.',
+        ]);
+
+        Chirp::create([
+            'user_id' => null,
+            'message' => $validated['message'],
+        ]);
+
+        return redirect('/')->with('success', 'Chirp created successfully');
     }
 
     /**
