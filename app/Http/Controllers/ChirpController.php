@@ -1,8 +1,10 @@
 <?php
 
 namespace App\Http\Controllers;
+
 use App\Models\Chirp;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class ChirpController extends Controller
 {
@@ -30,19 +32,13 @@ class ChirpController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'message' => 'required|string|max:255|min:5',
-        ],[
-            'message.required' => 'Please write something to chirp.',
-            'message.max' => 'Your chirp must be less than 255 characters.',
-            'message.min' => 'Your chirp must be at least 5 characters.',
+            'message' => 'required|string|max:255',
         ]);
 
-        Chirp::create([
-            'user_id' => null,
-            'message' => $validated['message'],
-        ]);
+        // Use the authenticated user
+        auth()->user()->chirps()->create($validated);
 
-        return redirect('/')->with('success', 'Chirp created successfully');
+        return redirect('/')->with('success', 'Your chirp has been posted!');
     }
 
     /**
@@ -58,6 +54,8 @@ class ChirpController extends Controller
      */
     public function edit(Chirp $chirp)
     {
+        Gate::authorize('update', $chirp);
+
         return view('chirps.edit', compact('chirp'));
     }
 
@@ -66,17 +64,15 @@ class ChirpController extends Controller
      */
     public function update(Request $request, Chirp $chirp)
     {
+        Gate::authorize('update', $chirp);
+
         $validated = $request->validate([
-            'message' => 'required|string|max:255|min:5',
-        ],[
-            'message.required' => 'Please write something to chirp.',
-            'message.max' => 'Your chirp must be less than 255 characters.',
-            'message.min' => 'Your chirp must be at least 5 characters.',
+            'message' => 'required|string|max:255',
         ]);
-        
+
         $chirp->update($validated);
 
-        return redirect('/')->with('success', 'Chirp updated successfully');
+        return redirect('/')->with('success', 'Chirp updated!');
     }
 
     /**
@@ -84,6 +80,8 @@ class ChirpController extends Controller
      */
     public function destroy(Chirp $chirp)
     {
+        Gate::authorize('delete', $chirp);
+
         $chirp->delete();
 
         return redirect('/')->with('success', 'Chirp deleted successfully');
